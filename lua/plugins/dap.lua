@@ -181,5 +181,9 @@ return {
 		{
 			"nvim-neotest/nvim-nio",
 		},
+		{
+
+			"mfussenegger/nvim-dap-python",
+		},
 	},
 }
