@@ -27,6 +27,64 @@ return {
 			command = "node",
 			args = { os.getenv("HOME") .. "/bin/dap-adapters/vscode-firefox-debug/dist/adapter.bundle.js" },
 		}
+		dap.adapters.python = function(cb, config)
+			local pythonCommand = "/run/current-system/sw/bin/python"
+			local venv = os.getenv("VIRTUAL_ENV")
+
+			if venv and venv ~= "" then
+				local venvPython = venv .. "/bin/python"
+				if vim.fn.executable(venvPython) == 1 then
+					pythonCommand = venvPython
+				end
+			end
+
+			if config.request == "attach" then
+				---@diagnostic disable-next-line: undefined-field
+				local port = (config.connect or config).port
+				---@diagnostic disable-next-line: undefined-field
+				local host = (config.connect or config).host or "127.0.0.1"
+				cb({
+					type = "server",
+					port = assert(port, "`connect.port` is required for a python `attach` configuration"),
+					host = host,
+					options = {
+						source_filetype = "python",
+					},
+				})
+			else
+				cb({
+					type = "executable",
+					command = pythonCommand,
+					args = { "-m", "debugpy.adapter" },
+					options = {
+						source_filetype = "python",
+					},
+				})
+			end
+		end
+		dap.configurations.python = {
+			{
+				type = "python", -- the type here established the link to the adapter definition: `dap.adapters.python`
+				request = "launch",
+				name = "Launch file",
+
+				-- Options below are for debugpy, see https://github.com/microsoft/debugpy/wiki/Debug-configuration-settings for supported options
+
+				program = "${file}", -- This configuration will launch the current file if used.
+				pythonPath = function()
+					local pythonCommand = "/run/current-system/sw/bin/python"
+					local venv = os.getenv("VIRTUAL_ENV")
+
+					if venv and venv ~= "" then
+						local venvPython = venv .. "/bin/python"
+						if vim.fn.executable(venvPython) == 1 then
+							pythonCommand = venvPython
+						end
+					end
+					return pythonCommand
+				end,
+			},
+		}
 
 		local firefoxPath = "/usr/bin/firefox"
 
