@@ -11,6 +11,7 @@ return {
 				version = "2.*",
 				config = function()
 					require("window-picker").setup({
+						hint = "floating-letter",
 						filter_rules = {
 							include_current_win = false,
 							autoselect_one = true,
